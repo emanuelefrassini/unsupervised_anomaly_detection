@@ -1,14 +1,20 @@
 import os
 import subprocess
+import shutil
 from pathlib import Path
 
-# Set the full paths to ffmpeg and ffprobe executables
-ffmpeg_path = r"C:\Users\emanuelefrassi\Downloads\ffmpeg-2025-06-11-git-f019dd69f0-full_build\bin\ffmpeg.exe"
-ffprobe_path = r"C:\Users\emanuelefrassi\Downloads\ffmpeg-2025-06-11-git-f019dd69f0-full_build\bin\ffprobe.exe"
+WORK_ROOT = Path(os.environ.get("CAG_WORK_ROOT", "data")).expanduser().resolve()
+
+# Locate ffmpeg and ffprobe without machine-specific installation directories
+ffmpeg_path = os.environ.get("CAG_FFMPEG") or shutil.which("ffmpeg")
+ffprobe_path = os.environ.get("CAG_FFPROBE") or shutil.which("ffprobe")
+
+if not ffmpeg_path or not ffprobe_path:
+    raise RuntimeError("FFmpeg and FFprobe must be available on PATH or set via CAG_FFMPEG and CAG_FFPROBE")
 
 # Define input and output directories
-input_dir = Path(r"C:\Users\emanuelefrassi\OneDrive - Delft University of Technology\Work\Anomaly detection\Videos")
-output_dir = Path(r"C:\Users\emanuelefrassi\OneDrive - Delft University of Technology\Work\Anomaly detection\Videos_10s_2")
+input_dir = WORK_ROOT / "Videos"
+output_dir = WORK_ROOT / "Videos_10s_2"
 
 # Create the output directory if it doesn't exist
 output_dir.mkdir(parents=True, exist_ok=True)

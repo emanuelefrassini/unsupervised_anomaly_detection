@@ -101,7 +101,9 @@ cd unsupervised_anomaly_detection
 git submodule update --init --recursive
 ```
 
-The legacy `requirements.txt` is **not** expected to install cleanly with arbitrary current Python, PyTorch and CUDA versions. Read the [environment and data prerequisites](docs/reproducibility.md) before running any of the original scripts. The original scripts contain absolute local Windows paths that must be configured for your machine. 
+The legacy `requirements.txt` is **not** expected to install cleanly with arbitrary current Python, PyTorch and CUDA versions. Read the [environment and data prerequisites](docs/reproducibility.md) before running any of the original scripts.
+
+For the seven legacy preprocessing and feature-extraction scripts, use `CAG_WORK_ROOT` to select the authorized local workspace. The default is the ignored `data/` directory. See [reproducibility notes](docs/reproducibility.md#local-workspace-paths).
 
 ## Data availability and responsible use
 

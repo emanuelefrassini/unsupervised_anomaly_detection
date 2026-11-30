@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import ast
+import re
 import unittest
 from pathlib import Path
 
@@ -35,6 +36,20 @@ class RepositoryStructureTests(unittest.TestCase):
                 path = ROOT / name
                 ast.parse(path.read_text(encoding='utf-8'), filename=str(path))
 
+
+    def test_no_personal_windows_paths_in_legacy_scripts(self):
+        pattern = re.compile(r"(?i)\b[a-z]:[\\/]+Users[\\/]+[^\s\\/]+")
+        for name in ('concatenate_pose_rgb.py', 'convert_all_json_to_pyskl_10sclip.py',
+                     'create_conf_files.py', 'create_conf_files_videos.py',
+                     'process_videos_optimized_2.py', 'test.py', 'videos_chunks.py'):
+            with self.subTest(name=name):
+                source = (ROOT / name).read_text(encoding='utf-8')
+                self.assertNotRegex(source, pattern)
+                self.assertIn('CAG_WORK_ROOT', source)
+
+    def test_generated_video_configuration_uses_configured_root(self):
+        source = (ROOT / 'create_conf_files_videos.py').read_text(encoding='utf-8')
+        self.assertIn('data_root = r"{video_root}"', source)
 
 if __name__ == '__main__':
     unittest.main()

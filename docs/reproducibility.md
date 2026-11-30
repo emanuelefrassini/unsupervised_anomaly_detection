@@ -16,14 +16,27 @@ These are **published results**, not values recomputed by the repository's CI or
 
 ## Main code entry points
 
-The research scripts are rooted in a single-workstation project and may need adaptation before use:
+The legacy research scripts depend on a particular folder layout and historical dependencies, but their workspace location is now configurable:
 
-1. `videos_chunks.py` uses local `ffmpeg.exe` and `ffprobe.exe` paths to segment `.mkv` videos.
+1. `videos_chunks.py` uses FFmpeg and ffprobe from `PATH` (or explicit executable overrides) to segment `.mkv` videos.
 2. `convert_all_json_to_pyskl_10sclip.py` converts pose-estimation JSON into PySKL clip annotations.
-3. `create_conf_files.py` and `create_conf_files_videos.py` generate PySKL config files, using absolute paths.
+3. `create_conf_files.py` and `create_conf_files_videos.py` generate PySKL config files with runtime-configured data paths.
 4. `test.py` is a feature-extraction/inference script built on older MMCV/PySKL APIs; its name does **not** mean it is an automated test.
 5. `concatenate_pose_rgb.py` concatenates feature vectors from two streams for each clip.
 6. `VAE_reproducible_improved.py` loads serialized feature sequences and phase annotations; defines the single-stream VAE, train/validation/calibration/test splits, threshold selection, and scoring/plots.
+
+## Local workspace paths
+
+The seven historical video, pose and feature-extraction scripts use `CAG_WORK_ROOT` to locate the authorized research workspace. When unset, they use `data/` relative to the working directory. That folder is ignored by Git and is not included in this repository. For example:
+
+```bash
+export CAG_WORK_ROOT="/path/to/authorized/research-workspace"
+# Optional if the executables are not on PATH:
+export CAG_FFMPEG="/path/to/ffmpeg"
+export CAG_FFPROBE="/path/to/ffprobe"
+```
+
+The existing folder names under that root are preserved (`Videos`, `Videos_10s`, `Videos_10s_processed`, `Stick Figures`, and `Output`). Run scripts from the repository root, and provide only datasets and checkpoints you are authorized to use. The main `VAE_reproducible_improved.py` continues to use its separate `CAG_NORMAL_FEATURES`, `CAG_NORMAL_ANNOTATIONS`, `CAG_ANOMALY_FEATURES`, `CAG_ANOMALY_ANNOTATIONS`, and `CAG_RUNS_DIR` settings.
 
 The final research training script expects feature files (`.pkl`) and phase-annotation CSV files with matching base names, using a `Phase` column containing `A` and `M` markers. It pads or truncates to `Config.seq_len` (default 574) and assumes a per-clip feature dimension of `Config.feature_dim` (default 2048). Use only verified, authorized inputs.
 
@@ -50,7 +63,7 @@ These findings are based on reading the committed code; they are **not clinical-
 | **High** | **Scaler fitted before split** in `get_normal_data_loaders`: a `MinMaxScaler` is fitted to **all** normal procedures, including calibration/test, before random splitting. | This leaks distributional information across splits. For independent future experiments, first determine procedure-level splits, fit the scaler on *training normal procedures only*, then transform validation/calibration/test. This will change learned parameters and reported metrics; preserve historical results separately. |
 | **High** | **Paper-model mismatch:** the paper specifies pose- and video-specific LSTM encoders with intermediate fusion, whereas `VAE_reproducible_improved.py` defines a single `encoder_lstm`. | Do not describe the present script as a fully reproduced implementation of the published multi-encoder architecture. Publish the appropriate two-stream model and checkpoint only if authorized and validated. |
 | **High** | **Data and weights unavailable:** hospital data, tracking outputs and trained models are not public. | Distinguish publication results from repository tests. Use only de-identified, legally shareable samples or explicitly synthetic fixtures. Do not create synthetic data and claim it reproduces clinical performance. |
-| Medium | **Hard-coded Windows paths** throughout research scripts and no declarative run manifest. | Read file locations from command-line arguments or environment variables. The optional `scripts/patch_legacy_vae.py` modifies the *single-stream VAE script only*, with a backup. |
+| Low | **Local folder layout remains project-specific.** The preprocessing and extraction scripts use `CAG_WORK_ROOT`; private inputs and checkpoints are not included. | Configure an authorized workspace before running those scripts. The optional `scripts/patch_legacy_vae.py` concerns the *single-stream VAE script only*. |
 | Medium | **Legacy extractor dependencies** (`mmcv-full==1.5.0`, `mmdet==2.23.0`, `mmpose==0.24.0`) are from older frameworks. | Preserve the original `requirements.txt` for provenance; install a mutually compatible historical stack for PySKL if you have the corresponding data/checkpoints, preferably in an isolated environment. |
 | Medium | **Padding typo** in the `repeat_last` branch of the dataset loader: repeats `feature_dim - T_new` rather than `seq_len - T_new`. | The optional patch script applies this narrow correction. The default training configuration uses `padding='zero'`; any changed behavior must be validated. |
 | Medium | **Scheduler compatibility:** `ReduceLROnPlateau(verbose=True)` is unsupported in recent PyTorch versions. | Optional patch removes that argument; the learning-rate scheduler itself is retained. |

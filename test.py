@@ -21,9 +21,12 @@ from pyskl.models import build_model
 from pyskl.utils import cache_checkpoint, mc_off, mc_on, test_port
 import glob
 import numpy as np
+from pathlib import Path
+
+WORK_ROOT = Path(os.environ.get("CAG_WORK_ROOT", "data")).expanduser().resolve()
 
 
-config_dir = r"C:\Users\emanuelefrassi\OneDrive - Delft University of Technology\Work\Anomaly detection\Stick Figures\Stick Figures RDG\WallS\Final procedures\Pyskl_data\\configuration_rgbpose"
+config_dir = str(WORK_ROOT / "Stick Figures" / "Stick Figures RDG" / "WallS" / "Final procedures" / "Pyskl_data" / "configuration_rgbpose")
 
 config_files = glob.glob(osp.join(config_dir, "config_*.py"))
 
@@ -161,8 +164,8 @@ def inference_pytorch(args, cfg, data_loader):
 for config_path in config_files:
     class Args:
         config = config_path
-        checkpoint = r"C:\Users\emanuelefrassi\OneDrive - Delft University of Technology\Work\Anomaly detection\Output\Checkpoint\checkpoint.pth"  
-        out_dir = r"C:\Users\emanuelefrassi\OneDrive - Delft University of Technology\Work\Anomaly detection\Output\Features\rgbpose"  
+        checkpoint = str(WORK_ROOT / "Output" / "Checkpoint" / "checkpoint.pth")
+        out_dir = str(WORK_ROOT / "Output" / "Features" / "rgbpose")
         eval = ["top_k_accuracy", "mean_class_accuracy"]  
         tmpdir = None
         average_clips = None
@@ -212,90 +215,3 @@ for config_path in config_files:
          print(f"❌ {error_message}")
          with open(failed_log_path, "a") as f:
              f.write(error_message)
-
-r'''
-#%%
-class Args:
-    config = r"C:\Users\emanuelefrassi\OneDrive - Delft University of Technology\Work\Anomaly detection\Stick Figures\Codes\configuration_file.py"  # Path to config file
-    checkpoint = r"C:\Users\emanuelefrassi\OneDrive - Delft University of Technology\Work\Anomaly detection\Output\Checkpoint\checkpoint.pth"  # Path to checkpoint file
-    out = r"C:\Users\emanuelefrassi\OneDrive - Delft University of Technology\Work\Anomaly detection\Output\result.pkl"  # Output file path
-    eval = ["top_k_accuracy", "mean_class_accuracy"]  # Evaluation metrics
-    tmpdir = None
-    average_clips = None
-    launcher = "pytorch"
-    compile = False
-    local_rank = -1
-    fuse_conv_bn=True
-
-args = Args()
-cfg = Config.fromfile(args.config)
-
-out = osp.join(cfg.work_dir, 'result.pkl') if args.out is None else args.out
-
-# Load eval_config from cfg
-eval_cfg = cfg.get('evaluation', {})
-keys = ['interval', 'tmpdir', 'start', 'save_best', 'rule', 'by_epoch', 'broadcast_bn_buffers']
-for key in keys:
-    eval_cfg.pop(key, None)
-if args.eval:
-    eval_cfg['metrics'] = args.eval
-
-mmcv.mkdir_or_exist(osp.dirname(out))
-_, suffix = osp.splitext(out)
-assert suffix[1:] in file_handlers, ('The format of the output file should be json, pickle or yaml')
-
-# set cudnn benchmark
-if cfg.get('cudnn_benchmark', False):
-    torch.backends.cudnn.benchmark = True
-cfg.data.test.test_mode = True
-
-if not hasattr(cfg, 'dist_params'):
-    cfg.dist_params = dict(backend='nccl')
-
-#init_dist(args.launcher, **cfg.dist_params)
-#rank, world_size = get_dist_info()
-#cfg.gpu_ids = range(world_size)
-
-# build the dataloaderq
-dataset = build_dataset(cfg.data.test, dict(test_mode=True))
-dataloader_setting = dict(
-    videos_per_gpu=cfg.data.get('videos_per_gpu', 1),
-    workers_per_gpu=cfg.data.get('workers_per_gpu', 1),
-    shuffle=False)
-dataloader_setting = dict(dataloader_setting, **cfg.data.get('test_dataloader', {}))
-data_loader = build_dataloader(dataset, **dataloader_setting)
-
-default_mc_cfg = ('localhost', 22077)
-memcached = cfg.get('memcached', False)
-
-
-outputs = inference_pytorch(args, cfg, data_loader)
-if rank == 0 and memcached:
-    # mc_list is a list of pickle files you want to cache in memory.
-    # Basically, each pickle file is a dictionary.
-    mc_cfg = cfg.get('mc_cfg', default_mc_cfg)
-    assert isinstance(mc_cfg, tuple) and mc_cfg[0] == 'localhost'
-    if not test_port(mc_cfg[0], mc_cfg[1]):
-        mc_on(port=mc_cfg[1], launcher=args.launcher)
-    retry = 3
-    while not test_port(mc_cfg[0], mc_cfg[1]) and retry > 0:
-        time.sleep(5)
-        retry -= 1
-    assert retry >= 0, 'Failed to launch memcached. '
-
-dist.barrier()
-
-rank, _ = get_dist_info()
-if rank == 0:
-    print(f'\nwriting results to {out}')
-    dataset.dump_results(outputs, out=out)
-    if eval_cfg:
-        eval_res = dataset.evaluate(outputs, **eval_cfg)
-        for name, val in eval_res.items():
-            print(f'{name}: {val:.04f}')
-
-dist.barrier()
-if rank == 0 and memcached:
-    mc_off()
-
-'''

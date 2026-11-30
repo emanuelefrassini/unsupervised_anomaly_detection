@@ -1,8 +1,11 @@
 import os
+from pathlib import Path
+
+WORK_ROOT = Path(os.environ.get("CAG_WORK_ROOT", "data")).expanduser().resolve()
 
 # Define input and output directories
-pkl_dir = r"C:\Users\emanuelefrassi\OneDrive - Delft University of Technology\Work\Anomaly detection\Stick Figures\Stick Figures RDG\WallS\Final procedures\Pyskl_data\dataset_10seconds"
-config_dir = r"C:\Users\emanuelefrassi\OneDrive - Delft University of Technology\Work\Anomaly detection\Stick Figures\Stick Figures RDG\WallS\Final procedures\Pyskl_data\configuration_rgbpose"
+pkl_dir = WORK_ROOT / "Stick Figures" / "Stick Figures RDG" / "WallS" / "Final procedures" / "Pyskl_data" / "dataset_10seconds"
+config_dir = WORK_ROOT / "Stick Figures" / "Stick Figures RDG" / "WallS" / "Final procedures" / "Pyskl_data" / "configuration_rgbpose"
 
 # Ensure the output directory exists
 os.makedirs(config_dir, exist_ok=True)
@@ -53,7 +56,7 @@ model = dict(
 memcached = True
 mc_cfg = ('localhost', 22077)
 dataset_type = 'PoseDataset'
-data_root = r"C:\\Users\\emanuelefrassi\\OneDrive - Delft University of Technology\\Work\\Anomaly detection\\Videos_10s_processed\\{folder_name}\"
+data_root = r"{video_root}"
 ann_file = r"{ann_file_path}"
 left_kp=[1, 3, 5, 7, 9, 11, 13, 15]
 right_kp=[2, 4, 6, 8, 10, 12, 14, 16]
@@ -126,7 +129,7 @@ for file_name in os.listdir(pkl_dir):
         folder_name_=os.path.split(file_name)[1].split(".")[0]
        # print(folder_name_)
         # Generate config content with updated ann_file path
-        config_content = config_template.format(ann_file_path=pkl_path,folder_name=folder_name_)
+        config_content = config_template.format(ann_file_path=pkl_path, video_root=str(WORK_ROOT / "Videos_10s_processed" / folder_name_))
         
         # Save the configuration file
         with open(config_path, "w", encoding="utf-8") as f:

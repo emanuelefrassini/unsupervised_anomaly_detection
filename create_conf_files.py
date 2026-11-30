@@ -1,8 +1,11 @@
 import os
+from pathlib import Path
+
+WORK_ROOT = Path(os.environ.get("CAG_WORK_ROOT", "data")).expanduser().resolve()
 
 # Define input and output directories
-pkl_dir = r"C:\Users\emanuelefrassi\OneDrive - Delft University of Technology\Work\Anomaly detection\Stick Figures\Stick Figures RDG\WallS\Final procedures\Pyskl_data\dataset_10seconds"
-config_dir = r"C:\Users\emanuelefrassi\OneDrive - Delft University of Technology\Work\Anomaly detection\Stick Figures\Stick Figures RDG\WallS\Final procedures\Pyskl_data\configuration_slowonly_r50_346_k400"
+pkl_dir = WORK_ROOT / "Stick Figures" / "Stick Figures RDG" / "WallS" / "Final procedures" / "Pyskl_data" / "dataset_10seconds"
+config_dir = WORK_ROOT / "Stick Figures" / "Stick Figures RDG" / "WallS" / "Final procedures" / "Pyskl_data" / "configuration_slowonly_r50_346_k400"
 
 # Ensure the output directory exists
 os.makedirs(config_dir, exist_ok=True)

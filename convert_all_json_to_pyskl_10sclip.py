@@ -3,11 +3,13 @@ import pickle
 import numpy as np
 import os
 import random
+from pathlib import Path
 
 # Configurations
+WORK_ROOT = Path(os.environ.get("CAG_WORK_ROOT", "data")).expanduser().resolve()
 
-JSON_FOLDER = r"C:\Users\emanuelefrassi\OneDrive - Delft University of Technology\Work\Anomaly detection\Stick Figures\Stick Figures RDG\WallS\Final procedures\Poses RDG"
-OUTPUT_FOLDER = r"C:\Users\emanuelefrassi\OneDrive - Delft University of Technology\Work\Anomaly detection\Stick Figures\Stick Figures RDG\WallS\Final procedures\Pyskl_data\dataset_10seconds"
+JSON_FOLDER = WORK_ROOT / "Stick Figures" / "Stick Figures RDG" / "WallS" / "Final procedures" / "Poses RDG"
+OUTPUT_FOLDER = WORK_ROOT / "Stick Figures" / "Stick Figures RDG" / "WallS" / "Final procedures" / "Pyskl_data" / "dataset_10seconds"
 
 
 IMG_SHAPE = (1080, 1920)  # Image dimensions

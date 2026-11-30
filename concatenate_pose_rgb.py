@@ -2,11 +2,13 @@ import os
 import pickle
 from tqdm import tqdm
 import numpy as np
+from pathlib import Path
 
 # Paths
-rgbpose_dir = r"C:\Users\emanuelefrassi\OneDrive - Delft University of Technology\Work\Anomaly detection\Output\Features\rgbpose_rgb50_pose200_rgb_NORMAL"
-slowonly_dir = r"C:\Users\emanuelefrassi\OneDrive - Delft University of Technology\Work\Anomaly detection\Output\Features\rgbpose_rgb50_pose200_pose_NORMAL"
-output_dir = r"C:\Users\emanuelefrassi\OneDrive - Delft University of Technology\Work\Anomaly detection\Output\Features\pose_rgb_2_NORMAL"
+WORK_ROOT = Path(os.environ.get("CAG_WORK_ROOT", "data")).expanduser().resolve()
+rgbpose_dir = WORK_ROOT / "Output" / "Features" / "rgbpose_rgb50_pose200_rgb_NORMAL"
+slowonly_dir = WORK_ROOT / "Output" / "Features" / "rgbpose_rgb50_pose200_pose_NORMAL"
+output_dir = WORK_ROOT / "Output" / "Features" / "pose_rgb_2_NORMAL"
 
 def normalize_vector(v):
     norm = np.linalg.norm(v)
