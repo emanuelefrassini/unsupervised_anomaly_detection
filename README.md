@@ -30,7 +30,7 @@ python -m modern_vae --normal 64 --anomalies 32 --epochs 12 --seed 42 --output /
 
 See the [implementation documentation](modern_vae/README.md) for the mathematical formulation, experiment configuration and reproducibility instructions.
 
-The synthetic benchmark verifies the software pipeline without requiring hospital recordings or pretrained feature extractors. Its results are not clinical performance estimates or a reproduction of the published study.
+The synthetic benchmark verifies the software pipeline without requiring hospital recordings or pretrained feature extractors. 
 
 ## Research overview
 
