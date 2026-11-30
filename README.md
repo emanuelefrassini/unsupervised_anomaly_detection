@@ -34,7 +34,7 @@ The synthetic benchmark verifies the software pipeline without requiring hospita
 
 ## Research overview
 
-Coronary angiography (CAG) usually follows a structured workflow, but unexpected events—such as an **additional catheter exchange**—can indicate a departure from the standard procedure. The study investigates an unsupervised representation learning approach to detecting these workflow anomalies from two complementary modalities: RGB video and human pose information.
+Coronary angiography (CAG) usually follows a structured workflow, but unexpected events, such as an **additional catheter exchange**, can indicate a departure from the standard procedure. The study investigates an unsupervised representation learning approach to detecting these workflow anomalies from two complementary modalities: RGB video and human pose information.
 
 The reported framework segments procedures into **10-second clips**, extracts clip representations with 3D convolutional models, and reconstructs temporal feature sequences using a **variational autoencoder (VAE)**. Larger reconstruction errors serve as anomaly scores. A classification threshold is selected using a separate labeled calibration set.
 
