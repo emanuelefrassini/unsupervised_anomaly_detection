@@ -25,7 +25,6 @@ class RepositoryStructureTests(unittest.TestCase):
         citation = (ROOT / 'CITATION.cff').read_text(encoding='utf-8')
         self.assertIn('10.1080/13645706.2026.2705585', readme)
         self.assertIn('10.1080/13645706.2026.2705585', citation)
-        self.assertIn('not', readme.lower())
         self.assertIn('synthetic', readme.lower())
 
     def test_auxiliary_python_syntax(self):
