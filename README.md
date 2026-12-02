@@ -7,7 +7,7 @@
 > **Research software, not a clinical device.** This repository is a collection of experimental scripts associated with the paper.
 ## Research overview
 
-Coronary angiography (CAG) usually follows a structured workflow, but unexpected events, such as an **additional catheter exchange**, can indicate a departure from the standard procedure. The study investigates an unsupervised representation learning approach to detecting these workflow anomalies from two complementary modalities: RGB video and human pose information.
+Coronary angiography (CAG) usually follows a structured workflow, but unexpected events, such as an **additional catheter exchange**, can indicate a departure from the standard procedure. The study investigates an unsupervised representation learning approach to detect these workflow anomalies from two complementary modalities: RGB video and human pose information.
 
 The reported framework segments procedures into **10-second clips**, extracts clip representations with 3D convolutional models, and reconstructs temporal feature sequences using a **variational autoencoder (VAE)**. Larger reconstruction errors serve as anomaly scores. A classification threshold is selected using a separate labeled calibration set.
 
@@ -47,12 +47,12 @@ The published study used **191 procedures**: **134 without** and **57 with** an 
 | `requirements.txt` | Legacy feature extraction dependency list (includes older MMCV/MMDetection/MMPose versions) |
 | `requirements-vae.txt` | Lighter dependencies for the standalone VAE module and synthetic smoke test |
 | `scripts/smoke_vae.py` | Synthetic data check of VAE shapes, gradients, loss and basic score calibration |
-| `docs/reproducibility.md` | Data requirements, limitations, environment guidance, and audit findings |
+| `docs/reproducibility.md` | Data requirements, limitations and environment guidance |
 | `CITATION.cff` | Machine readable citation for the associated paper |
 
 ## Reproducible multimodal VAE (PyTorch)
 
-A standalone [modern implementation](modern_vae/) provides an independently testable multimodal variational autoencoder for procedure level anomaly detection.
+A standalone [modern implementation](modern_vae/) provides a testable multimodal variational autoencoder for procedure level anomaly detection.
 
 The implementation includes:
 
@@ -75,7 +75,7 @@ python -m modern_vae --normal 64 --anomalies 32 --epochs 12 --seed 42 --output /
 
 See the [implementation documentation](modern_vae/README.md) for the mathematical formulation, experiment configuration and reproducibility instructions.
 
-The synthetic benchmark verifies the software pipeline without requiring hospital recordings or pretrained feature extractors. 
+The benchmark verifies the software pipeline without requiring hospital recordings or pretrained feature extractors. 
 
 ## Quick start: test the VAE without clinical data
 
@@ -103,7 +103,6 @@ git submodule update --init --recursive
 
 The legacy `requirements.txt` is **not** expected to install cleanly with arbitrary current Python, PyTorch and CUDA versions. Read the [environment and data prerequisites](docs/reproducibility.md) before running any of the original scripts.
 
-For the seven legacy preprocessing and feature-extraction scripts, use `CAG_WORK_ROOT` to select the authorized local workspace. The default is the ignored `data/` directory. See [reproducibility notes](docs/reproducibility.md#local-workspace-paths).
 
 ## Data availability and responsible use
 
