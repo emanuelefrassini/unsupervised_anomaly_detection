@@ -1,6 +1,4 @@
-# Reproducibility and code audit
-
-This document compares the **public repository at the time of this documentation update** against Frassini *et al.*, *Minimally Invasive Therapy & Allied Technologies* (2026), DOI [10.1080/13645706.2026.2705585](https://doi.org/10.1080/13645706.2026.2705585).
+# Research code and reproducibility
 
 ## What the paper reports
 
@@ -54,18 +52,6 @@ python scripts/smoke_vae.py
 
 The smoke test checks shape consistency, a finite forward/loss/backward pass and elementary synthetic threshold calibration. It **does not** load clinical files, perform a full training experiment, or certify the published metrics. It may take some time to install CPU/GPU PyTorch wheels, depending on your platform.
 
-## Optional compatibility patch for the existing single-stream script
-
-Run from the repository root:
-
-```bash
-python scripts/patch_legacy_vae.py --check
-python scripts/patch_legacy_vae.py --apply
-```
-
-The patch saves a `.bak` copy, makes the VAE paths configurable with environment variables (`CAG_NORMAL_FEATURES`, `CAG_NORMAL_ANNOTATIONS`, `CAG_ANOMALY_FEATURES`, `CAG_ANOMALY_ANNOTATIONS`, `CAG_RUNS_DIR`), allows `CAG_MODE=search|reproduce` and `CAG_SESSION` for historical entry points, fixes the `repeat_last` padding typo, and removes the unsupported scheduler `verbose` parameter. **It does not address the scaler leakage or implement the paper's two-stream architecture.** Apply only after reviewing `git diff`. It is not required for the smoke test.
-
-Do **not** publish clinical file paths, real raw/derived datasets or private checkpoints. `git status` should be inspected carefully before every push.
 
 ## Licensing and attribution
 
