@@ -1,10 +1,55 @@
 # Unsupervised anomaly detection in coronary angiography
 
-**Research code accompanying a peer-reviewed study of video and pose based anomaly detection in coronary angiography.**
+**Research code for a peer reviewed study of video and pose based anomaly detection in coronary angiography.**
 
 [Read the published paper](https://doi.org/10.1080/13645706.2026.2705585) · [Citation](#citation) · [Reproducibility notes](docs/reproducibility.md)
 
-> **Research software, not a clinical device.** This repository is a collection of experimental scripts associated with the paper. It does **not** contain the hospital recordings, pose annotations, pretrained feature extraction checkpoints, trained VAE checkpoints, or a fully validated end-to-end reproduction package. 
+> **Research software, not a clinical device.** This repository is a collection of experimental scripts associated with the paper.
+## Research overview
+
+Coronary angiography (CAG) usually follows a structured workflow, but unexpected events, such as an **additional catheter exchange**, can indicate a departure from the standard procedure. The study investigates an unsupervised representation learning approach to detecting these workflow anomalies from two complementary modalities: RGB video and human pose information.
+
+The reported framework segments procedures into **10-second clips**, extracts clip representations with 3D convolutional models, and reconstructs temporal feature sequences using a **variational autoencoder (VAE)**. Larger reconstruction errors serve as anomaly scores. A classification threshold is selected using a separate labeled calibration set.
+
+### Paper architecture at a glance
+
+<p align="center">
+  <img src="Figures/anomaly_detection_framework.jpg" alt="Overview of the published multimodal anomaly detection framework" width="75%">
+</p>
+<p align="center">
+  <em> Overview of the proposed unsupervised multimodal anomaly detection framework. (A) The input video is segmented into 10s clips; (B) Each clip is processed by a pretrained PoseConv3D network to extract high dimensional features; (C) The feature vectors from consecutive clips are concatenated to form a single matrix representing the entire surgical procedure; (D) This feature matrix is then fed into a Variational Autoencoder, which learns to reconstruct the input; (E) The anomaly score is calculated based on the reconstruction error.</em>
+</p> 
+
+## Published findings
+
+The published study used **191 procedures**: **134 without** and **57 with** an additional catheter exchange. The mean procedure duration was **35.5 minutes** without versus **47.6 minutes** with that event (approximately **34% longer**).
+
+| Input modality | F1-score | AUC-ROC | AUC-PR |
+|:--|--:|--:|--:|
+| Pose only | 0.70 | 0.68 | 0.71 |
+| RGB video only | 0.81 | 0.86 | 0.80 |
+| **RGB + pose (published multimodal model)** | **0.83** | **0.88** | **0.90** |
+
+**Source:** Frassini *et al.* (2026), published results.
+
+## Repository map
+
+| File / directory | Purpose |
+|:--|:--|
+| `VAE_reproducible_improved.py` | Sequence VAE, scaling, data splits, training, threshold selection, scoring, visualization; experimental research script |
+| `concatenate_pose_rgb.py` | Concatenate per clip RGB and pose feature arrays from serialized files |
+| `convert_all_json_to_pyskl_10sclip.py` | Transform pose tracking JSON into 10-second PySKL format clip annotations |
+| `videos_chunks.py` | Split video recordings into clips with FFmpeg |
+| `process_videos_optimized_2.py` | Experimental video preprocessing code |
+| `create_conf_files.py`, `create_conf_files_videos.py` | Generate PySKL/MMAction configuration files |
+| `test.py` | **Feature-extraction script**, not an automated software test |
+| `pyskl/` | Third-party [PySKL](https://github.com/kennymckormick/pyskl) Git submodule |
+| `requirements.txt` | Legacy feature extraction dependency list (includes older MMCV/MMDetection/MMPose versions) |
+| `requirements-vae.txt` | Lighter dependencies for the standalone VAE module and synthetic smoke test |
+| `scripts/smoke_vae.py` | Synthetic data check of VAE shapes, gradients, loss and basic score calibration |
+| `docs/reproducibility.md` | Data requirements, limitations, environment guidance, and audit findings |
+| `CITATION.cff` | Machine readable citation for the associated paper |
+
 ## Reproducible multimodal VAE (PyTorch)
 
 A standalone [modern implementation](modern_vae/) provides an independently testable multimodal variational autoencoder for procedure level anomaly detection.
@@ -32,54 +77,9 @@ See the [implementation documentation](modern_vae/README.md) for the mathematica
 
 The synthetic benchmark verifies the software pipeline without requiring hospital recordings or pretrained feature extractors. 
 
-## Research overview
-
-Coronary angiography (CAG) usually follows a structured workflow, but unexpected events, such as an **additional catheter exchange**, can indicate a departure from the standard procedure. The study investigates an unsupervised representation learning approach to detecting these workflow anomalies from two complementary modalities: RGB video and human pose information.
-
-The reported framework segments procedures into **10-second clips**, extracts clip representations with 3D convolutional models, and reconstructs temporal feature sequences using a **variational autoencoder (VAE)**. Larger reconstruction errors serve as anomaly scores. A classification threshold is selected using a separate labeled calibration set.
-
-### Paper architecture at a glance
-
-<p align="center">
-  <img src="Figures/anomaly_detection_framework.jpg" alt="Overview of the published multimodal anomaly detection framework" width="75%">
-</p>
-<p align="center">
-  <em> Overview of the proposed unsupervised multimodal anomaly detection framework. (A) The input video is segmented into 10s clips; (B) Each clip is processed by a pretrained PoseConv3D network to extract high dimensional features; (C) The feature vectors from consecutive clips are concatenated to form a single matrix representing the entire surgical procedure; (D) This feature matrix is then fed into a Variational Autoencoder, which learns to reconstruct the input; (E) The anomaly score is calculated based on the reconstruction error.</em>
-</p> 
-
-## Published findings
-
-The published study used **191 procedures**: **134 without** and **57 with** an additional catheter exchange. The mean procedure duration was **35.5 minutes** without versus **47.6 minutes** with that event (approximately **34% longer**).
-
-| Input modality | F1-score | AUC-ROC | AUC-PR |
-|:--|--:|--:|--:|
-| Pose only | 0.70 | 0.68 | 0.71 |
-| RGB video only | 0.81 | 0.86 | 0.80 |
-| **RGB + pose (published multimodal model)** | **0.83** | **0.88** | **0.90** |
-
-**Source:** Frassini *et al.* (2026), published results. The procedure-level threshold is calibrated on labeled examples: *unsupervised* refers to representation learning on normal procedures, **not** to a completely label-free evaluation or threshold-selection process.
-
-## Repository map
-
-| File / directory | Purpose |
-|:--|:--|
-| `VAE_reproducible_improved.py` | Sequence VAE, scaling, data splits, training, threshold selection, scoring, visualization; experimental research script |
-| `concatenate_pose_rgb.py` | Concatenate per clip RGB and pose feature arrays from serialized files |
-| `convert_all_json_to_pyskl_10sclip.py` | Transform pose tracking JSON into 10-second PySKL format clip annotations |
-| `videos_chunks.py` | Split video recordings into clips with FFmpeg |
-| `process_videos_optimized_2.py` | Experimental video preprocessing code |
-| `create_conf_files.py`, `create_conf_files_videos.py` | Generate PySKL/MMAction configuration files |
-| `test.py` | **Feature-extraction script**, not an automated software test |
-| `pyskl/` | Third-party [PySKL](https://github.com/kennymckormick/pyskl) Git submodule |
-| `requirements.txt` | Legacy feature extraction dependency list (includes older MMCV/MMDetection/MMPose versions) |
-| `requirements-vae.txt` | Lighter dependencies for the standalone VAE module and synthetic smoke test |
-| `scripts/smoke_vae.py` | Synthetic data check of VAE shapes, gradients, loss and basic score calibration |
-| `docs/reproducibility.md` | Data requirements, limitations, environment guidance, and audit findings |
-| `CITATION.cff` | Machine readable citation for the associated paper |
-
 ## Quick start: test the VAE without clinical data
 
-A synthetic smoke test checks **software mechanics only**, not medical performance, model calibration, or agreement with the paper.
+A synthetic smoke test checks **software mechanics only**, not medical performance or model calibration.
 
 ```bash
 # From the repository root
