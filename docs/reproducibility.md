@@ -54,35 +54,6 @@ python scripts/smoke_vae.py
 
 The smoke test checks shape consistency, a finite forward/loss/backward pass and elementary synthetic threshold calibration. It **does not** load clinical files, perform a full training experiment, or certify the published metrics. It may take some time to install CPU/GPU PyTorch wheels, depending on your platform.
 
-## Known implementation caveats
-
-These findings are based on reading the committed code; they are **not clinical-performance re-evaluation**.
-
-| Priority | Issue | Why it matters / suggested fix |
-|:--|:--|:--|
-| **High** | **Scaler fitted before split** in `get_normal_data_loaders`: a `MinMaxScaler` is fitted to **all** normal procedures, including calibration/test, before random splitting. | This leaks distributional information across splits. For independent future experiments, first determine procedure-level splits, fit the scaler on *training normal procedures only*, then transform validation/calibration/test. This will change learned parameters and reported metrics; preserve historical results separately. |
-| **High** | **Paper-model mismatch:** the paper specifies pose- and video-specific LSTM encoders with intermediate fusion, whereas `VAE_reproducible_improved.py` defines a single `encoder_lstm`. | Do not describe the present script as a fully reproduced implementation of the published multi-encoder architecture. Publish the appropriate two-stream model and checkpoint only if authorized and validated. |
-| **High** | **Data and weights unavailable:** hospital data, tracking outputs and trained models are not public. | Distinguish publication results from repository tests. Use only de-identified, legally shareable samples or explicitly synthetic fixtures. Do not create synthetic data and claim it reproduces clinical performance. |
-| Low | **Local folder layout remains project-specific.** The preprocessing and extraction scripts use `CAG_WORK_ROOT`; private inputs and checkpoints are not included. | Configure an authorized workspace before running those scripts. The optional `scripts/patch_legacy_vae.py` concerns the *single-stream VAE script only*. |
-| Medium | **Legacy extractor dependencies** (`mmcv-full==1.5.0`, `mmdet==2.23.0`, `mmpose==0.24.0`) are from older frameworks. | Preserve the original `requirements.txt` for provenance; install a mutually compatible historical stack for PySKL if you have the corresponding data/checkpoints, preferably in an isolated environment. |
-| Medium | **Padding typo** in the `repeat_last` branch of the dataset loader: repeats `feature_dim - T_new` rather than `seq_len - T_new`. | The optional patch script applies this narrow correction. The default training configuration uses `padding='zero'`; any changed behavior must be validated. |
-| Medium | **Scheduler compatibility:** `ReduceLROnPlateau(verbose=True)` is unsupported in recent PyTorch versions. | Optional patch removes that argument; the learning-rate scheduler itself is retained. |
-| Medium | **Default run state** enables reproduce-specific-run mode with session timestamp `0`. | Without previously saved checkpoints at that timestamp, executing the script cannot reproduce a model. Optional patch allows mode and session selection through environment variables, but pretrained weights and feature data remain necessary. |
-| Medium | **Unsafe deserialization:** scripts read `.pkl` data and scaler objects using `pickle.load`. | Treat pickle files as executable content and only load them from trusted, authorized sources. |
-| Low | `process_videos_optimized_2.py` contains multiple historical processing sections, and `test.py` is not a unit test. | Separate reusable preprocessing utilities from orchestration and rename tests when refactoring; preserve historical behavior until validated. |
-
-### Methodology reminder: what is “unsupervised” here?
-
-The VAE learns a reconstruction representation using the normal set **without training on anomalous labels**. A labeled calibration set is then used to maximize F1 when selecting the decision threshold. Therefore the entire operational detection pipeline is **not fully label-free**; future comparisons should state precisely which stages use labels.
-
-### Recommended steps toward research reproducibility
-
-1. Obtain permission to access recordings, annotations, pretrained pose/RGB backbones and the model checkpoints, and establish publication-safe sharing rights for any derived features.
-2. Recover the **actual two-stream model** and configurations corresponding to the paper results; separate pose- and RGB-only ablations.
-3. Record stable procedure-level split manifests, preprocessing statistics computed on training data only, model/config hashes, seed, framework versions and hardware.
-4. Implement deterministic padding masks when necessary so padded frames do not distort reconstruction loss; audit threshold optimization separately from test metrics.
-5. Compare independent test metrics against published values **only after** the exact experimental configuration and permitted dataset have been recovered.
-
 ## Optional compatibility patch for the existing single-stream script
 
 Run from the repository root:
